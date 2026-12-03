@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4b72e">
+<meta name="description" content="{% block description %}Car Rentals in Ranchi. Book Sedan and SUV / Innova for local, airport and outstation travel. Confirm fares on WhatsApp.{% endblock %}">
+<title>{% block title %}Car Rentals in Ranchi | Taxi & Cab Booking{% endblock %}</title>
+<link rel="canonical" href="https://carrentalsinranchi.vercel.app{{ request.path }}">
+<link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32.png') }}">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16.png') }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script type="application/ld+json">{{ {
+"@context":"https://schema.org","@type":"TaxiService","name":"Car Rentals in Ranchi",
+"telephone":"+91-8310524216","email":email,"address":{"@type":"PostalAddress","streetAddress":address,"addressLocality":"Ranchi","addressRegion":"Jharkhand","postalCode":"834004","addressCountry":"IN"},
+"areaServed":"Ranchi, Jharkhand","url":"https://carrentalsinranchi.vercel.app"
+}|tojson }}</script>
+</head>
+<body>
+<header>
+  <div class="top-strip">
+    <div class="wrap top-strip-inner">
+      <span>Proudly serving Ranchi &amp; all of Jharkhand</span>
+      <div class="top-strip-right">
+        <span class="availability"><span class="availability-dot"></span> Available 24×7</span>
+        <a href="tel:+918310524216">+91 83105 24216</a>
+        </div>
+    </div>
+  </div>
+  <div class="nav wrap">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Car Rentals in Ranchi home"><img class="brand-mark" src="{{ url_for('static', filename='images/car-rentals-in-ranchi-logo.png') }}" alt="Car Rentals in Ranchi logo"></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('seo_page',slug='taxi-service-in-ranchi') }}">Taxi Services</a>
+      <a href="{{ url_for('index') }}#fleet">Our Fleet</a>
+      <a href="{{ url_for('index') }}#contact">Contact</a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        {% if current_user.is_admin %}<a href="{{ url_for('admin') }}">Admin</a>{% endif %}
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+      {% endif %}
+      <a class="nav-call" href="tel:+918310524216"><span aria-hidden="true">☎</span> Call to book</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  {% with messages=get_flashed_messages(with_categories=true) %}
+    {% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer id="contact" class="reference-footer">
+  <div class="wrap reference-footer-grid">
+    <div class="reference-footer-brand">
+      <img class="footer-brand-logo" src="{{ url_for('static', filename='images/car-rentals-in-ranchi-logo.png') }}" alt="Car Rentals in Ranchi logo">
+      <p class="footer-tagline">Your Journey, Our Responsibility.</p>
+      <p>Local rides, outstation journeys and airport transfers. A dependable cab, whenever you need one.</p>
+    </div>
+    <div class="reference-footer-contact">
+      <h3>Get in touch</h3>
+      <a href="tel:+918310524216">+91 83105 24216</a>
+      <a href="mailto:{{ email }}">{{ email }}</a>
+      <p>{{ address }}</p>
+    </div>
+    <div class="reference-footer-cta">
+      <h3>Let’s get you moving</h3>
+      <a class="footer-whatsapp" href="https://wa.me/918310524216">Book on WhatsApp <span aria-hidden="true">↗</span></a>
+      <p>Here for you, 24 hours a day, 7 days a week.</p>
+    </div>
+  </div>
+  <div class="wrap reference-footer-bottom">
+    <span>© 2026 Car Rentals in Ranchi. All rights reserved.</span>
+    <span>Made for journeys. Built on trust.</span>
+  </div>
+</footer>
+</body>
+</html>

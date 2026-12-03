@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Choose Booking Option | Car Rentals in Ranchi{% endblock %}
+{% block content %}
+<section class="booking-choice-page">
+  <p class="eyebrow">BOOK YOUR RIDE</p>
+  <h1>How would you like to book?</h1>
+  <p>Choose the booking method that is convenient for you.</p>
+  <div class="booking-choice-grid">
+    <article class="booking-choice-card featured-choice">
+      <div class="choice-icon">⚡</div><span class="choice-label">FAST & EASY</span>
+      <h2>Quick booking</h2>
+      <p>No login required. Share your trip details and send them directly to our WhatsApp booking team.</p>
+      <a class="btn" href="{{ url_for('quick_book') }}">Continue without login</a>
+    </article>
+    <article class="booking-choice-card">
+      <div class="choice-icon">▣</div><span class="choice-label">CUSTOMER ACCOUNT</span>
+      <h2>Book on website</h2>
+      <p>Sign in or create an account, submit your booking request and track its status from your dashboard.</p>
+      {% if current_user.is_authenticated %}
+        <a class="btn" href="{{ url_for('book') }}">Continue to website booking</a>
+      {% else %}
+        <a class="btn" href="{{ url_for('login', next=url_for('book')) }}">Login to book</a>
+        <a class="text-link choice-secondary-link" href="{{ url_for('signup') }}">Create an account →</a>
+      {% endif %}
+    </article>
+  </div>
+</section>
+{% endblock %}

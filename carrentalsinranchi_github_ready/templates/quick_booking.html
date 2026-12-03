@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Quick Taxi Booking Without Login | Car Rentals in Ranchi{% endblock %}
+{% block content %}
+<section class="form-card wide quick-book-card">
+  <p class="eyebrow">NO LOGIN REQUIRED</p>
+  <h1>Quick booking</h1>
+  <p>Fill in your trip details. On the next screen, choose a WhatsApp number to send your request.</p>
+  <form method="post" action="{{ url_for('quick_book') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <label>Your name<input name="name" autocomplete="name" required></label>
+      <label>Contact number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+      <label>Service type<select name="service"><option>Local</option><option>Airport</option><option>Outstation</option><option>One-way</option><option>Round-trip</option></select></label>
+      <label>Vehicle<select name="vehicle" required><option>Sedan</option><option>SUV / Innova</option></select></label>
+      <label>Pickup location<input name="pickup" required></label>
+      <label>Destination<input name="destination" required></label>
+      <label>Travel date<input type="date" name="travel_date" min="{{ today }}" required></label>
+      <label>Travel time<input type="time" name="travel_time" required></label>
+    </div>
+    <button class="btn" type="submit">Continue to WhatsApp</button>
+  </form>
+  <p class="form-note">No account is created and no fare is shown. Our team will confirm availability and fare directly.</p>
+</section>
+{% endblock %}

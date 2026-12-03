@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | Car Rentals in Ranchi{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <div class="admin-heading">
+    <div><p class="eyebrow">CONTROL CENTRE</p><h1>Booking dashboard</h1><p>Track requests, manage trip status and contact customers from one place.</p></div>
+    <div class="admin-heading-actions"><span class="admin-live"><i></i> Booking management</span><a class="btn" href="{{ url_for('index') }}">View website ↗</a></div>
+  </div>
+  <div class="admin-stats">
+    <article class="admin-stat"><span>Total bookings</span><strong>{{ stats.total }}</strong><small>All customer requests</small></article>
+    <article class="admin-stat pending-stat"><span>Pending</span><strong>{{ stats.pending }}</strong><small>Need your attention</small></article>
+    <article class="admin-stat confirmed-stat"><span>Confirmed</span><strong>{{ stats.confirmed }}</strong><small>Trips accepted</small></article>
+    <article class="admin-stat completed-stat"><span>Completed</span><strong>{{ stats.completed }}</strong><small>Trips finished</small></article>
+    <article class="admin-stat cancelled-stat"><span>Cancelled / rejected</span><strong>{{ stats.cancelled }}</strong><small>Closed requests</small></article>
+  </div>
+  <div class="admin-toolbar">
+    <div><h2>Customer bookings</h2><p>Search by customer, phone, pickup or destination.</p></div>
+    <div class="admin-filters"><input id="bookingSearch" type="search" placeholder="Search bookings…" aria-label="Search bookings"><select id="statusFilter" aria-label="Filter by status"><option value="all">All statuses</option><option>Pending</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option><option>Rejected</option></select></div>
+  </div>
+  <div class="admin-booking-list" id="adminBookingList">
+    {% for b in bookings %}
+    <article class="admin-booking-card" data-status="{{ b.status|lower }}" data-search="{{ (b.customer.name ~ ' ' ~ b.customer.email ~ ' ' ~ b.phone ~ ' ' ~ b.pickup ~ ' ' ~ b.destination ~ ' ' ~ b.vehicle ~ ' ' ~ b.service)|lower }}">
+      <div class="admin-card-top"><div><span class="booking-id">BOOKING #{{ b.id }}</span><span class="status-pill status-{{ b.status|lower }}">{{ b.status }}</span></div><small>{% if b.created_at %}Requested {{ b.created_at.strftime('%d %b %Y, %I:%M %p') }}{% endif %}</small></div>
+      <div class="admin-card-main">
+        <div class="admin-customer"><div class="customer-avatar">{{ b.customer.name[:1]|upper }}</div><div><h3>{{ b.customer.name }}</h3><p>{{ b.customer.email }}</p><a href="tel:{{ b.phone }}">☎ {{ b.phone }}</a></div></div>
+        <div class="admin-trip"><span class="trip-label">JOURNEY DETAILS</span><p><b>{{ b.pickup }}</b><span class="trip-arrow">→</span><b>{{ b.destination }}</b></p><small>{{ b.travel_date }} · {{ b.travel_time }} · {{ b.service }}</small></div>
+        <div class="admin-vehicle"><span class="trip-label">VEHICLE</span><strong>🚘 {{ b.vehicle }}</strong><small>{{ b.passengers }} passenger(s)</small></div>
+      </div>
+      {% if b.notes %}<p class="admin-notes"><b>Customer note:</b> {{ b.notes }}</p>{% endif %}
+      <div class="admin-card-bottom">
+        <a class="admin-whatsapp" href="https://wa.me/91{{ b.phone|replace(' ', '')|replace('-', '') }}?text={{ ('Hello ' ~ b.customer.name ~ ', regarding your taxi booking #' ~ b.id ~ '.')|urlencode }}" target="_blank" rel="noopener">WhatsApp customer ↗</a>
+        <form method="post" action="{{ url_for('update_booking',booking_id=b.id) }}" class="admin-status-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="status-{{ b.id }}">Update status</label><select id="status-{{ b.id }}" name="status">{% for s in ['Pending','Confirmed','Completed','Cancelled','Rejected'] %}<option value="{{ s }}" {% if b.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button class="btn small" type="submit">Save update</button></form>
+      </div>
+    </article>
+    {% else %}
+    <div class="admin-empty"><span>📋</span><h3>No bookings yet</h3><p>New customer booking requests will appear here.</p></div>
+    {% endfor %}
+  </div>
+  <p class="admin-no-results" id="noBookingResults" hidden>No bookings match your search. Try another name or status.</p>
+</section>
+<script>
+(() => {
+  const search = document.getElementById('bookingSearch');
+  const filter = document.getElementById('statusFilter');
+  const cards = Array.from(document.querySelectorAll('.admin-booking-card'));
+  const empty = document.getElementById('noBookingResults');
+  function applyFilters() {
+    const term = search.value.trim().toLowerCase();
+    const status = filter.value.toLowerCase();
+    let visible = 0;
+    cards.forEach((card) => {
+      const matchesText = card.dataset.search.includes(term);
+      const matchesStatus = status === 'all' || card.dataset.status === status;
+      card.hidden = !(matchesText && matchesStatus);
+      if (!card.hidden) visible += 1;
+    });
+    empty.hidden = visible !== 0 || cards.length === 0;
+  }
+  search.addEventListener('input', applyFilters);
+  filter.addEventListener('change', applyFilters);
+})();
+</script>
+{% endblock %}
